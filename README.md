@@ -2,6 +2,8 @@
 
 **Escribí música con código. Practicala a tu ritmo.**
 
+🌐 https://tonada-music.netlify.app — cada push a `main` se despliega automáticamente en Netlify.
+
 Tonada es una app web para aprender un instrumento melódico (pensada para ocarina, sirve para flauta, violín, voz…):
 
 - ✍️ **Escribí partituras como texto** en notación ABC, con vista previa en vivo.
