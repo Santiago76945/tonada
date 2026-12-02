@@ -1,10 +1,11 @@
 import type { Config } from '@netlify/functions';
 import { randomUUID } from 'node:crypto';
-import { getDb, type SongDoc, type UserDoc } from '../lib/db';
+import { DbError, getDb, pingDb, type SongDoc, type UserDoc } from '../lib/db';
 import { HttpError, requireUser } from '../lib/auth';
 
 /**
- * Tonada REST API (all routes require a Firebase ID token):
+ * Tonada REST API (all routes except /api/health require a Firebase ID token):
+ *   GET    /api/health            config + database check (no auth, no secrets)
  *   GET    /api/me                user profile + preferences (upserts the user)
  *   PUT    /api/me/prefs          save preferences
  *   GET    /api/songs             list my songs
@@ -56,9 +57,37 @@ async function body(req: Request): Promise<Record<string, unknown>> {
   }
 }
 
+/** One JSON line per event so Netlify's function log is searchable by reqId/code. */
+function log(level: 'info' | 'warn' | 'error', event: Record<string, unknown>) {
+  const line = JSON.stringify({ level, ...event });
+  if (level === 'error') console.error(line);
+  else if (level === 'warn') console.warn(line);
+  else console.log(line);
+}
+
 export default async (req: Request) => {
+  const reqId = randomUUID().slice(0, 8);
+  const route = `${req.method} ${new URL(req.url).pathname}`;
+  let uid: string | undefined;
   try {
+    if (new URL(req.url).pathname.replace(/\/+$/, '') === '/api/health') {
+      const db = await pingDb();
+      if (!db.ok) log('error', { reqId, route, code: db.code, msg: db.message });
+      return json(
+        {
+          ok: db.ok,
+          db,
+          config: {
+            MONGODB_URI: !!process.env.MONGODB_URI,
+            MONGODB_DB: process.env.MONGODB_DB || 'tonada',
+            FIREBASE_PROJECT_ID: process.env.FIREBASE_PROJECT_ID || 'tonada-e95e7',
+          },
+        },
+        db.ok ? 200 : 503,
+      );
+    }
     const user = await requireUser(req);
+    uid = user.uid;
     const db = await getDb();
     const songs = db.collection<SongDoc>('songs');
     const users = db.collection<UserDoc>('users');
@@ -137,9 +166,16 @@ export default async (req: Request) => {
 
     throw new HttpError(404, 'Ruta no encontrada');
   } catch (e) {
-    if (e instanceof HttpError) return json({ error: e.message }, e.status);
-    console.error(e);
-    return json({ error: 'Error del servidor' }, 500);
+    if (e instanceof HttpError) {
+      if (e.status >= 500 || e.status === 401) log('warn', { reqId, route, uid, status: e.status, msg: e.message });
+      return json({ error: e.message, reqId }, e.status);
+    }
+    if (e instanceof DbError) {
+      log('error', { reqId, route, uid, code: e.code, msg: e.message, cause: e.cause instanceof Error ? `${e.cause.name}: ${e.cause.message}` : undefined });
+      return json({ error: e.message, code: e.code, reqId }, 503);
+    }
+    log('error', { reqId, route, uid, msg: e instanceof Error ? e.message : String(e), stack: e instanceof Error ? e.stack : undefined });
+    return json({ error: `Error inesperado del servidor (ref ${reqId})`, reqId }, 500);
   }
 };
 

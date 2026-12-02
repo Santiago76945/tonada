@@ -49,6 +49,7 @@ export function AppProvider({ children, services }: { children: ReactNode; servi
   const pendingSave = useRef<(() => void) | null>(null);
 
   const fail = useCallback((e: unknown, what = 'Algo salió mal') => {
+    console.error(`[Tonada] ${what}`, e);
     toast(`${what}: ${e instanceof Error ? e.message : String(e)}`, 'error');
   }, [toast]);
 
