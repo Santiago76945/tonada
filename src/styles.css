@@ -1283,6 +1283,221 @@ pre {
   width: 40%;
 }
 
+/* ---------- Ocarina fingering chart ---------- */
+:root {
+  --oc-body: #f6dfc0;
+  --oc-stroke: #c99a64;
+  --oc-hole-open: #fffaf2;
+  --oc-hole-ring: #8a6236;
+}
+:root[data-theme='dark'] {
+  --oc-body: #5b4a3a;
+  --oc-stroke: #8d7155;
+  --oc-hole-open: #2a2238;
+  --oc-hole-ring: #d9b58a;
+}
+.oc-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.oc-body {
+  fill: var(--oc-body);
+  stroke: var(--oc-stroke);
+  stroke-width: 2;
+}
+.oc-windway {
+  fill: var(--oc-stroke);
+  opacity: 0.55;
+}
+.oc-voicing {
+  fill: var(--oc-hole-ring);
+  opacity: 0.35;
+}
+.oc-hole__base {
+  fill: var(--oc-hole-open);
+  stroke: var(--oc-hole-ring);
+  stroke-width: 2;
+}
+.oc-hole.is-closed .oc-hole__base {
+  fill: var(--primary);
+  stroke: var(--primary-dark);
+}
+.oc-hole__fill {
+  fill: var(--primary);
+}
+.oc-hole.is-half .oc-hole__base {
+  stroke: var(--primary-dark);
+}
+.oc-hole.is-under .oc-hole__base {
+  stroke-dasharray: 3 2.5;
+}
+.oc-hole.is-under.is-closed .oc-hole__base {
+  fill: color-mix(in srgb, var(--primary) 75%, transparent);
+}
+.oc-label {
+  font-family: var(--font);
+  font-size: 10px;
+  font-weight: 800;
+  fill: var(--text-muted);
+}
+.oc-hand {
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 900;
+  fill: var(--text);
+}
+.oc-legend {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 20px;
+  align-items: center;
+  padding: 16px;
+  margin-bottom: 18px;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface-2);
+}
+.oc-legend__diagram .oc-svg {
+  max-width: 440px;
+  margin: 0 auto;
+}
+.oc-legend__now {
+  margin: 6px 0 0;
+  text-align: center;
+  font-size: 14px;
+}
+.oc-legend__keys ul {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.oc-legend__keys li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.oc-key {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--oc-hole-open);
+  border: 2px solid var(--oc-hole-ring);
+  flex-shrink: 0;
+}
+.oc-key.is-closed {
+  background: var(--primary);
+  border-color: var(--primary-dark);
+}
+.oc-key.is-half {
+  background: linear-gradient(90deg, var(--primary) 50%, var(--oc-hole-open) 50%);
+  border-color: var(--primary-dark);
+}
+.oc-key.is-under {
+  border-style: dashed;
+}
+.oc-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.oc-switch input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+}
+.oc-group {
+  margin-bottom: 18px;
+}
+.oc-group header {
+  margin-bottom: 10px;
+}
+.oc-group h3 {
+  font-size: 17px;
+}
+.oc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+.oc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 10px 8px;
+  border-radius: 16px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 3px 0 var(--border);
+  text-align: left;
+  transition: transform 0.08s, border-color 0.12s;
+}
+.oc-card:hover {
+  border-color: var(--primary);
+}
+.oc-card:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.oc-card.is-active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 3px 0 var(--primary);
+}
+.oc-card.is-accidental {
+  background: var(--surface-2);
+}
+.oc-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+.oc-card__head strong {
+  font-size: 18px;
+  font-weight: 900;
+}
+.oc-card__abc {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.oc-card__abc code {
+  background: var(--primary-soft);
+  color: var(--primary);
+  padding: 0 5px;
+  border-radius: 5px;
+}
+.oc-card__play {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--primary);
+}
+.oc-foot code {
+  background: var(--primary-soft);
+  color: var(--primary);
+  padding: 0 5px;
+  border-radius: 5px;
+}
+@media (max-width: 700px) {
+  .oc-legend {
+    grid-template-columns: 1fr;
+  }
+  .oc-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 /* ---------- Toasts ---------- */
 .toasts {
   position: fixed;

@@ -8,7 +8,18 @@ export interface ExportAction {
   run(): void | Promise<void>;
 }
 
-export function ExportMenu({ actions }: { actions: ExportAction[] }) {
+/** Dropdown menu of actions. Used for "Exportar" and the help (?) menu. */
+export function ExportMenu({
+  actions,
+  icon = 'download',
+  label = 'Exportar',
+  iconOnly = false,
+}: {
+  actions: ExportAction[];
+  icon?: IconName;
+  label?: string;
+  iconOnly?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -22,9 +33,15 @@ export function ExportMenu({ actions }: { actions: ExportAction[] }) {
 
   return (
     <div className="popover-anchor" ref={ref}>
-      <button className="btn btn--ghost" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        <Icon name="download" /> <span className="hide-sm">Exportar</span>
-      </button>
+      {iconOnly ? (
+        <button className="icon-btn" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" title={label}>
+          <Icon name={icon} />
+        </button>
+      ) : (
+        <button className="btn btn--ghost" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu">
+          <Icon name={icon} /> <span className="hide-sm">{label}</span>
+        </button>
+      )}
       {open && (
         <div className="popover popover--down popover--right menu">
           {actions.map((a) => (

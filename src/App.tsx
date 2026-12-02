@@ -8,6 +8,7 @@ import { Transport } from './components/Transport';
 import { Library } from './components/Library';
 import { ImportDialog } from './components/ImportDialog';
 import { HelpDialog } from './components/HelpDialog';
+import { OcarinaChart } from './components/OcarinaChart';
 import { ExportMenu, type ExportAction } from './components/ExportMenu';
 import { Icon } from './components/Icon';
 import { useToast } from './components/ui';
@@ -35,6 +36,7 @@ export default function App() {
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [ocarinaOpen, setOcarinaOpen] = useState(false);
 
   const [tune, setTune] = useState<TuneObject | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
@@ -263,9 +265,15 @@ export default function App() {
             <Icon name="upload" /> <span className="hide-sm">Importar</span>
           </button>
           <ExportMenu actions={exportActions} />
-          <button className="icon-btn" onClick={() => setHelpOpen(true)} title="Ayuda ABC">
-            <Icon name="help" />
-          </button>
+          <ExportMenu
+            icon="help"
+            label="Ayuda"
+            iconOnly
+            actions={[
+              { icon: 'code', label: 'Cómo escribir música con código', hint: 'Chuleta de notación ABC', run: () => setHelpOpen(true) },
+              { icon: 'note', label: 'Cómo tocar la ocarina', hint: 'Digitaciones de la ocarina de 12 agujeros', run: () => setOcarinaOpen(true) },
+            ]}
+          />
           <button
             className="icon-btn"
             onClick={() => setPrefs({ theme: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' })}
@@ -414,6 +422,7 @@ export default function App() {
       <Library open={libraryOpen} onClose={() => setLibraryOpen(false)} onImport={() => setImportOpen(true)} />
       <ImportDialog open={importOpen} onClose={() => setImportOpen(false)} />
       <HelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
+      <OcarinaChart open={ocarinaOpen} onClose={() => setOcarinaOpen(false)} />
     </div>
   );
 }
