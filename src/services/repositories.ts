@@ -10,9 +10,13 @@ export interface SongRepository {
   list(userId: string): Promise<Song[]>;
   get(userId: string, id: string): Promise<Song | undefined>;
   create(userId: string, data: Pick<Song, 'title' | 'abc'> & Partial<Song>): Promise<Song>;
+  /** Create many songs at once (imports, first sync of a new account). */
+  bulkCreate(userId: string, items: NewSong[]): Promise<Song[]>;
   update(userId: string, id: string, patch: Partial<Omit<Song, 'id' | 'ownerId'>>): Promise<Song>;
   remove(userId: string, id: string): Promise<void>;
 }
+
+export type NewSong = Pick<Song, 'title' | 'abc'> & Partial<Pick<Song, 'practiceBpm' | 'favorite'>>;
 
 export interface PreferencesRepository {
   get(userId: string): Promise<Preferences>;
@@ -54,6 +58,12 @@ export class LocalSongRepository implements SongRepository {
     };
     this.write(userId, [song, ...this.read(userId)]);
     return song;
+  }
+
+  async bulkCreate(userId: string, items: NewSong[]): Promise<Song[]> {
+    const created: Song[] = [];
+    for (const it of items) created.push(await this.create(userId, it));
+    return created;
   }
 
   async update(userId: string, id: string, patch: Partial<Omit<Song, 'id' | 'ownerId'>>): Promise<Song> {

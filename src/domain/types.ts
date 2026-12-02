@@ -7,9 +7,11 @@
 export interface User {
   id: string;
   displayName: string;
-  /** 'local' = anonymous user living in this browser. Future: 'email', 'google', ... */
+  /** 'local' = anonymous guest living in this browser; 'google' = signed-in account (songs in the cloud). */
   provider: 'local' | string;
   avatarColor: string;
+  email?: string;
+  photoURL?: string;
   createdAt: string;
 }
 

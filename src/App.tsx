@@ -10,6 +10,7 @@ import { ImportDialog } from './components/ImportDialog';
 import { HelpDialog } from './components/HelpDialog';
 import { OcarinaChart } from './components/OcarinaChart';
 import { ExportMenu, type ExportAction } from './components/ExportMenu';
+import { AccountMenu } from './components/AccountMenu';
 import { Icon } from './components/Icon';
 import { useToast } from './components/ui';
 import { getInstrument } from './domain/instruments';
@@ -281,11 +282,7 @@ export default function App() {
           >
             <Icon name={document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon'} />
           </button>
-          {app.user && (
-            <span className="avatar" style={{ background: app.user.avatarColor }} title={`${app.user.displayName} (local)`}>
-              {app.user.displayName.slice(0, 1)}
-            </span>
-          )}
+          <AccountMenu />
         </div>
       </header>
 

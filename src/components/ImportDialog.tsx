@@ -19,7 +19,7 @@ export function ImportDialog({ open, onClose }: { open: boolean; onClose(): void
       toast('No encontré notación ABC. Debe tener al menos una línea K: (tonalidad).', 'error');
       return;
     }
-    await importSongs(found);
+    if ((await importSongs(found)).length === 0) return;
     toast(found.length === 1 ? `“${getTitle(found[0])}” importada` : `${found.length} canciones importadas`);
     setText('');
     onClose();
